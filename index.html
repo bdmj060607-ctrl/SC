@@ -35,6 +35,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .st button{width:38px;height:100%;padding:0;border:0;background:#33251a;font-size:1.3rem;font-weight:700;line-height:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .st button:active{background:#5a4529}
 .st input{width:46px;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:16px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+#sum{margin-bottom:28px;padding:10px 12px;background:#14100c;border:1px solid var(--line);border-radius:8px}
+.sr{display:flex;align-items:center;gap:10px;margin:4px 0}
+.sr span{flex:none;width:58px;padding:1px 0;border:1px solid #5a4529;border-radius:3px;text-align:center;font-size:.8rem;font-weight:800}
+.sr.s1 span{color:var(--hl);border-color:var(--hl)}.sr.s2 span{color:var(--gold);border-color:var(--gold)}
+.sr .trk{flex:1;margin:0;height:8px}
+.sr b{flex:none;width:4.6em;text-align:right;color:var(--pk);font-variant-numeric:tabular-nums}
 details{margin-top:24px;color:var(--mut);font-size:.85rem}
 summary{cursor:pointer}
 footer{margin-top:14px;color:var(--mut);font-size:.8rem}
@@ -44,11 +50,13 @@ footer a{color:inherit}
 <body>
 <main>
 <header><h1>거울던전 하드 제약 계산기</h1><button id="reset" type="button">초기화</button></header>
+<section id="sum" aria-label="필요 피해량 증가 합산"></section>
 <div class="cards" id="cards"></div>
 <details><summary>계산 방식</summary>
 <p>아군과 적의 기본 레벨은 모두 65로 둡니다. 적 레벨 증가는 적의 공격·방어 레벨을 함께 올립니다.</p>
 <p>필요 피해량 증가 = (1 + 체력 증가) × 기존 레벨 보정 ÷ 새 레벨 보정 ÷ (1 − 받는 피해 감소) − 1<br>
 받는 피해 증가 = 새 레벨 보정 ÷ 기존 레벨 보정 × (1 + 가하는 피해 증가) − 1</p>
+<p>합산은 딜 손실이 가장 작은 두 제약의 수치를 모두 더한 뒤 필요 피해량 증가를 다시 계산한 값입니다.</p>
 <p>레벨 보정 = 1 + 차이 ÷ (|차이| + 25), 분수는 소수 둘째 자리까지 버림. 저항, 치명타, 위력 증가는 반영하지 않습니다.</p>
 </details>
 <footer>원본: <a href="https://github.com/NamelessSlime/Schema_Calculator">NamelessSlime/Schema_Calculator</a></footer>
@@ -112,12 +120,25 @@ footer a{color:inherit}
     function meter(cl,label,v){
       return '<div class="rr '+cl+'"><span>'+label+'</span><b>'+fmt(v)+'</b></div><div class="trk"><i style="width:'+Math.max(0,v)/mx*100+'%"></i></div>';
     }
+    renderSum(rank,rs);
     [].forEach.call(box.children,function(el,i){
       var r=rank.indexOf(i);
       el.classList.toggle('best',r===0);el.classList.toggle('best2',r===1);
       el.querySelector('.badge').textContent=r===0?'딜 손실 최소':r===1?'딜 손실 2위':'';
       el.querySelector('.res').innerHTML=meter('deal','필요 피해량 증가',rs[i].deal)+meter('take','받는 피해 증가',rs[i].take);
     });
+  }
+
+  // 딜 손실 최소 + 2위: 결과 %가 아니라 수치를 더해 다시 계산한다. 빈 줄도 자리를 유지해 카드가 밀리지 않게 한다.
+  function renderSum(rank,rs){
+    var top=rank.slice(0,2),m={};
+    FIELDS.forEach(function(f){m[f[0]]=top.reduce(function(a,i){return a+S[i][f[0]];},0);});
+    var total=top.length?calc(m).deal:null,vals=[0,1].map(function(n){return n<top.length?rs[top[n]].deal:null;});
+    var scale=Math.max(50,(total||0)*1.1,vals[0]||0,vals[1]||0);
+    function line(cl,label,v){
+      return '<div class="sr '+cl+'"><span>'+label+'</span><div class="trk"><i style="width:'+Math.max(0,v||0)/scale*100+'%"></i></div><b>'+(v===null?'–':fmt(v))+'</b></div>';
+    }
+    document.getElementById('sum').innerHTML=vals.map(function(v,n){return line('s'+(n+1),v===null?'–':'제약 '+(top[n]+1),v);}).join('')+line('','합산',total);
   }
 
   /* 직접 입력: 칸에 들어가면 0은 비우고 다른 값은 전체 선택해서, 기존 숫자 옆에 붙지 않게 한다. */
