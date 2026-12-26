@@ -30,9 +30,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .trk i{display:block;height:100%;background:var(--pk)}
 .take+.trk i{background:var(--am)}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.lv .st{width:122px}
+.seg{display:flex;height:44px;border:1px solid #5a4529;border-radius:6px;overflow:hidden}
+.seg button{width:50px;padding:0;border:0;background:#0c0806;color:var(--mut);font-weight:800}
+.seg button[aria-pressed=true]{background:#a83a22;color:#fff}
 .hd .lv{display:flex;align-items:center;gap:8px}
-.lv label{color:#ff8a66;font-size:.85rem;font-weight:800}
+.lv>span{color:#ff8a66;font-size:.85rem;font-weight:800}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .chip label{display:flex;align-items:center;gap:5px;font-size:.88rem;font-weight:700;white-space:nowrap}
 .chip svg{width:17px;height:17px;fill:currentColor;flex:none}
@@ -53,6 +55,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .dvb input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:26px;margin-top:-7px;border:2px solid #0a0705;border-radius:5px;background:currentColor}
 .dvb input::-moz-range-thumb{box-sizing:border-box;width:18px;height:26px;border:2px solid #0a0705;border-radius:5px;background:currentColor}
 .dvi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dvi .st{display:grid;grid-template-columns:1fr 52px;grid-template-rows:1fr 1fr;height:80px}
+.dvi .st input{grid-row:1/3;width:100%}
+.dvi .st button{width:100%;font-size:.9rem;border-left:1px solid #5a4529}
+.dvi .st button+button{border-top:1px solid #5a4529}
 .st{flex:none;display:flex;align-items:center;height:44px;background:#0c0806;border:1px solid #5a4529;border-radius:6px;overflow:hidden}
 .st button{flex:none;width:38px;height:100%;padding:0;border:0;background:#33251a;font-size:1.3rem;font-weight:700;line-height:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .st button:active{background:#5a4529}
@@ -119,7 +125,7 @@ footer a{color:inherit}
   function fmt(v){return (v<0?'−':'+')+Math.abs(v).toFixed(1)+'%';}
   function parse(s,k){
     var v=parseFloat(String(s).replace(',','.').replace('−','-'))||0;
-    v=Math.round(v*100)/100;
+    v=Math.round(v/SPEC[k].step)*SPEC[k].step;   // 게임 수치 단위로 맞춤: 체력 22 → 22.5
     return Math.min(SPEC[k].max,Math.max(SPEC[k].neg?-SPEC[k].max:0,v));
   }
 
@@ -141,14 +147,20 @@ footer a{color:inherit}
           '<input id="'+k+i+'"'+at(k)+' type="text" inputmode="decimal" autocomplete="off" aria-label="'+name[k]+'" value="'+c[k]+'">'+
           btn(k,1)+(big?btn(k,2):'')+'</div>';
       }
+      // 상하 Stepper: 왼쪽에 값, 오른쪽에 ▲▼
+      function vst(k){
+        function b(d){return '<button type="button"'+at(k)+' data-d="'+d+'" aria-label="'+name[k]+(d<0?' 줄이기':' 늘리기')+'">'+(d<0?'▼':'▲')+'</button>';}
+        return '<div class="st"><input id="'+k+i+'"'+at(k)+' type="text" inputmode="decimal" autocomplete="off" aria-label="'+name[k]+'" value="'+c[k]+'">'+b(1)+b(-1)+'</div>';
+      }
+      function lvBtn(v){return '<button type="button"'+at('L')+' data-v="'+v+'" aria-pressed="'+(c.L===v)+'">'+v+'</button>';}
       function chip(k,t){return '<div class="chip '+k+'"><label for="'+k+i+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>'+t+'</label>'+st(k)+'</div>';}
       function range(k){return '<input class="'+k+'" id="r'+k+i+'"'+at(k)+' type="range" min="0" max="'+SLIDE+'" step="'+SPEC[k].step+'" value="0" aria-label="'+name[k]+' 슬라이더">';}
       return '<section class="card"><span class="badge"></span>'+
-        '<div class="hd"><h2>제약 '+(i+1)+'</h2><div class="lv"><label for="L'+i+'">Lv +</label>'+st('L')+'</div></div>'+
+        '<div class="hd"><h2>제약 '+(i+1)+'</h2><div class="lv"><span>Lv +</span><div class="seg" role="group" aria-label="적 레벨 증가">'+lvBtn(1)+lvBtn(2)+'</div></div></div>'+
         '<div class="res"></div>'+
         '<div class="chips">'+chip('Ak','공격 +')+chip('Df','방어 +')+chip('hp','체력 +%')+'</div>'+
         '<div class="dv"><div class="dvl"><label class="tk" for="tk'+i+'">받는 피해 −%</label><label class="dm" for="dm'+i+'">가하는 피해 +%</label></div>'+
-          '<div class="dvb">'+range('tk')+range('dm')+'</div><div class="dvi">'+st('tk')+st('dm')+'</div></div></section>';
+          '<div class="dvb">'+range('tk')+range('dm')+'</div><div class="dvi">'+vst('tk')+vst('dm')+'</div></div></section>';
     }).join('');
     render();
   }
@@ -202,6 +214,8 @@ footer a{color:inherit}
     var t=e.target;if(t.type==='text')t.value=S[t.dataset.i][t.dataset.f];
   });
 
+  box.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.type==='text')e.target.blur();});
+
   /* Stepper: 한 번 누르면 한 단계, 길게 누르면 연속. */
   function step(i,k,d){
     var v=S[i][k],n=v+d*SPEC[k].step;
@@ -213,7 +227,7 @@ footer a{color:inherit}
   var timer=null,held=false;
   function stop(){clearTimeout(timer);timer=null;}
   box.addEventListener('pointerdown',function(e){
-    var b=e.target.closest('button');if(!b||e.button!==0)return;
+    var b=e.target.closest('button');if(!b||!b.dataset.d||e.button!==0)return;
     var d=b.dataset;held=false;stop();
     timer=setTimeout(function rep(){held=true;step(+d.i,d.f,+d.d);timer=setTimeout(rep,80);},400);
   });
@@ -222,6 +236,11 @@ footer a{color:inherit}
   box.addEventListener('contextmenu',function(e){if(e.target.closest('button'))e.preventDefault();});
   box.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.v){
+      S[b.dataset.i].L=+b.dataset.v;
+      [].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b);});
+      render();return;
+    }
     if(held&&e.detail!==0){held=false;return;}   // 길게 누른 뒤의 click은 이미 반영됨
     held=false;step(+b.dataset.i,b.dataset.f,+b.dataset.d);
   });
