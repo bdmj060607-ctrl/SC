@@ -18,7 +18,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .card{position:relative;padding:16px 12px 12px;background:#1e150d;border:2px solid var(--line);border-radius:8px}
 .card.best{border-color:var(--hl);background:#40200d}
 .card.best2{border-color:var(--gold);background:#30260c}
-.card h2{margin:0 0 8px;font-size:1.05rem;color:var(--gold)}
+.card h2{margin:0;font-size:1.05rem;color:var(--gold)}
 .badge{position:absolute;top:-13px;right:12px;padding:1px 10px;background:#1a0f07;border:1px solid var(--hl);border-radius:3px;color:var(--hl);font-size:.78rem;font-weight:800}
 .best2 .badge{border-color:var(--gold);color:var(--gold)}
 .badge:empty{display:none}
@@ -29,12 +29,33 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .trk{height:6px;margin:2px 0 6px;background:#2a2119;border-radius:3px;overflow:hidden}
 .trk i{display:block;height:100%;background:var(--pk)}
 .take+.trk i{background:var(--am)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
-.row label{font-size:.82rem;white-space:nowrap;font-weight:600}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.lv .st{width:122px}
+.hd .lv{display:flex;align-items:center;gap:8px}
+.lv label{color:#ff8a66;font-size:.85rem;font-weight:800}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip label{display:flex;align-items:center;gap:5px;font-size:.88rem;font-weight:700;white-space:nowrap}
+.chip svg{width:17px;height:17px;fill:currentColor;flex:none}
+.Ak label{color:#ff7a4a}.Df label{color:#6fb4ff}.hp label{color:#3fd36a}
+.chip .st{margin-top:4px}
+.chip.hp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.chip.hp .st{margin:0;width:calc(50% - 4px)}
+.dv{margin-top:12px;padding-top:10px;border-top:1px solid #5a4529}
+.dvl{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700}
+.tk{color:#b9a8f0}.dm{color:#ff7a5a}
+.dvb{position:relative;display:grid;grid-template-columns:1fr 1fr}
+.dvb::after{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:2px;margin-left:-1px;background:#cbb994;pointer-events:none}
+.dvb input{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+.dvb .tk{direction:rtl;--to:left}.dvb .dm{--to:right}
+.dvb input::-webkit-slider-runnable-track{height:12px;border-radius:3px;background:linear-gradient(to var(--to),currentColor var(--p),#0c0806 var(--p));box-shadow:inset 0 0 0 1px #5a4529}
+.dvb input::-moz-range-track{height:12px;border-radius:3px;background:linear-gradient(to var(--to),currentColor var(--p),#0c0806 var(--p));box-shadow:inset 0 0 0 1px #5a4529}
+.dvb input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:26px;margin-top:-7px;border:2px solid #0a0705;border-radius:5px;background:currentColor}
+.dvb input::-moz-range-thumb{box-sizing:border-box;width:18px;height:26px;border:2px solid #0a0705;border-radius:5px;background:currentColor}
+.dvi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .st{flex:none;display:flex;align-items:center;height:44px;background:#0c0806;border:1px solid #5a4529;border-radius:6px;overflow:hidden}
-.st button{width:38px;height:100%;padding:0;border:0;background:#33251a;font-size:1.3rem;font-weight:700;line-height:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.st button{flex:none;width:38px;height:100%;padding:0;border:0;background:#33251a;font-size:1.3rem;font-weight:700;line-height:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .st button:active{background:#5a4529}
-.st input{width:46px;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:16px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.st input{flex:1;width:46px;min-width:0;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:16px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
 #sum{margin-bottom:28px;padding:10px 12px;background:#14100c;border:1px solid var(--line);border-radius:8px}
 .sr{display:flex;align-items:center;gap:10px;margin:4px 0}
 .sr span{flex:none;width:58px;padding:1px 0;border:1px solid #5a4529;border-radius:3px;text-align:center;font-size:.8rem;font-weight:800}
@@ -74,7 +95,13 @@ footer a{color:inherit}
     ['tk','적 받는 피해 −%',2.5,true],
     ['dm','적 가하는 피해 +%',2.5,true]
   ];
-  var SPEC={};FIELDS.forEach(function(f){SPEC[f[0]]={step:f[2],neg:f[3]};});
+  var SPEC={},SLIDE=50;   // 슬라이더 끝 값(%). 더 큰 값은 칸에 직접 입력
+  var ICON={
+    Ak:'<path d="M21 3l-6 1-8 9 4 4 9-8zM5.5 13L4 14.5l2 2L3 19.5 4.5 21l3-3 2 2L11 18.5z"/>',
+    Df:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
+    hp:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'
+  };
+  FIELDS.forEach(function(f){SPEC[f[0]]={step:f[2],neg:f[3]};});
   var box=document.getElementById('cards'),S;
 
   function mod(d){var r=d/(Math.abs(d)+25);return Math.trunc(r*100+(r>=0?1e-9:-1e-9))/100;}
@@ -98,15 +125,22 @@ footer a{color:inherit}
     for(var i=0;i<N;i++){var c={};FIELDS.forEach(function(f){c[f[0]]=0;});S.push(c);}
   }
   function build(){
+    var name={};FIELDS.forEach(function(f){name[f[0]]=f[1];});
     box.innerHTML=S.map(function(c,i){
-      return '<section class="card"><span class="badge"></span><h2>제약 '+(i+1)+'</h2><div class="res"></div>'+
-        FIELDS.map(function(f){
-          var id=f[0]+i,at=' data-i="'+i+'" data-f="'+f[0]+'"';
-          return '<div class="row"><label for="'+id+'">'+f[1]+'</label><div class="st">'+
-            '<button type="button"'+at+' data-d="-1" aria-label="'+f[1]+' 줄이기">−</button>'+
-            '<input id="'+id+'"'+at+' type="text" inputmode="decimal" autocomplete="off" value="'+c[f[0]]+'">'+
-            '<button type="button"'+at+' data-d="1" aria-label="'+f[1]+' 늘리기">+</button></div></div>';
-        }).join('')+'</section>';
+      function at(k){return ' data-i="'+i+'" data-f="'+k+'"';}
+      function st(k){
+        return '<div class="st"><button type="button"'+at(k)+' data-d="-1" aria-label="'+name[k]+' 줄이기">−</button>'+
+          '<input id="'+k+i+'"'+at(k)+' type="text" inputmode="decimal" autocomplete="off" aria-label="'+name[k]+'" value="'+c[k]+'">'+
+          '<button type="button"'+at(k)+' data-d="1" aria-label="'+name[k]+' 늘리기">+</button></div>';
+      }
+      function chip(k,t){return '<div class="chip '+k+'"><label for="'+k+i+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>'+t+'</label>'+st(k)+'</div>';}
+      function range(k){return '<input class="'+k+'" id="r'+k+i+'"'+at(k)+' type="range" min="0" max="'+SLIDE+'" step="'+SPEC[k].step+'" value="0" aria-label="'+name[k]+' 슬라이더">';}
+      return '<section class="card"><span class="badge"></span>'+
+        '<div class="hd"><h2>제약 '+(i+1)+'</h2><div class="lv"><label for="L'+i+'">Lv +</label>'+st('L')+'</div></div>'+
+        '<div class="res"></div>'+
+        '<div class="chips">'+chip('Ak','공격 +')+chip('Df','방어 +')+chip('hp','체력 +%')+'</div>'+
+        '<div class="dv"><div class="dvl"><label class="tk" for="tk'+i+'">받는 피해 −%</label><label class="dm" for="dm'+i+'">가하는 피해 +%</label></div>'+
+          '<div class="dvb">'+range('tk')+range('dm')+'</div><div class="dvi">'+st('tk')+st('dm')+'</div></div></section>';
     }).join('');
     render();
   }
@@ -121,6 +155,10 @@ footer a{color:inherit}
       return '<div class="rr '+cl+'"><span>'+label+'</span><b>'+fmt(v)+'</b></div><div class="trk"><i style="width:'+Math.max(0,v)/mx*100+'%"></i></div>';
     }
     renderSum(rank,rs);
+    S.forEach(function(c,i){['tk','dm'].forEach(function(k){
+      var el=document.getElementById('r'+k+i),v=Math.min(SLIDE,Math.max(0,c[k]));
+      el.value=v;el.style.setProperty('--p',v/SLIDE*100+'%');
+    });});
     [].forEach.call(box.children,function(el,i){
       var r=rank.indexOf(i);
       el.classList.toggle('best',r===0);el.classList.toggle('best2',r===1);
@@ -143,15 +181,17 @@ footer a{color:inherit}
 
   /* 직접 입력: 칸에 들어가면 0은 비우고 다른 값은 전체 선택해서, 기존 숫자 옆에 붙지 않게 한다. */
   box.addEventListener('focusin',function(e){
-    var t=e.target;if(t.tagName!=='INPUT')return;
+    var t=e.target;if(t.type!=='text')return;
     if(t.value==='0')t.value='';
     else setTimeout(function(){if(document.activeElement===t)t.select();},0);
   });
   box.addEventListener('input',function(e){
-    var t=e.target;S[t.dataset.i][t.dataset.f]=parse(t.value,t.dataset.f);render();
+    var t=e.target;S[t.dataset.i][t.dataset.f]=parse(t.value,t.dataset.f);
+    if(t.type==='range')document.getElementById(t.dataset.f+t.dataset.i).value=S[t.dataset.i][t.dataset.f];
+    render();
   });
   box.addEventListener('focusout',function(e){
-    var t=e.target;if(t.tagName==='INPUT')t.value=S[t.dataset.i][t.dataset.f];
+    var t=e.target;if(t.type==='text')t.value=S[t.dataset.i][t.dataset.f];
   });
 
   /* Stepper: 한 번 누르면 한 단계, 길게 누르면 연속. */
