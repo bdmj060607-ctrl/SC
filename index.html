@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>거울던전 하드 제약 계산기</title>
+<style>
+:root{--bg:#080605;--fg:#e8dcc6;--mut:#a8977b;--pk:#ff6b9a;--am:#5ec2b7;--line:#7a6040;--gold:#e6b422;--hl:#ff8a1f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Pretendard","Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;line-height:1.5}
+main{max-width:1240px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+h1{margin:0;font-size:1.2rem;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#reset{flex:none;min-height:44px;padding:0 16px;background:#14100c;border:1px solid var(--line);border-radius:6px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:26px 14px}
+.card{position:relative;padding:16px 12px 12px;background:#1e150d;border:2px solid var(--line);border-radius:8px}
+.card.best{border-color:var(--hl);background:#40200d}
+.card.best2{border-color:var(--gold);background:#30260c}
+.card h2{margin:0;font-size:1.05rem;color:var(--gold)}
+.badge{position:absolute;top:-13px;right:12px;padding:1px 10px;background:#1a0f07;border:1px solid var(--hl);border-radius:3px;color:var(--hl);font-size:.78rem;font-weight:800}
+.best2 .badge{border-color:var(--gold);color:var(--gold)}
+.badge:empty{display:none}
+.res{padding:8px 10px;margin-bottom:8px;background:#0f0a07;border-radius:4px}
+.rr{display:flex;justify-content:space-between;align-items:baseline;font-size:.85rem;color:var(--mut)}
+.rr b{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.deal b{color:var(--pk)}.take b{color:var(--am)}
+.trk{height:6px;margin:2px 0 6px;background:#2a2119;border-radius:3px;overflow:hidden}
+.trk i{display:block;height:100%;background:var(--pk)}
+.take+.trk i{background:var(--am)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.lv .st{width:122px}
+.hd .lv{display:flex;align-items:center;gap:8px}
+.lv label{color:#ff8a66;font-size:.85rem;font-weight:800}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip label{display:flex;align-items:center;gap:5px;font-size:.88rem;font-weight:700;white-space:nowrap}
+.chip svg{width:17px;height:17px;fill:currentColor;flex:none}
+.Ak label{color:#ff7a4a}.Df label{color:#6fb4ff}.hp label{color:#3fd36a}
+.chip .st{margin-top:4px}
+.chip.hp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.chip.hp .st{margin:0;width:calc(50% - 4px)}
+.dv{margin-top:12px;padding-top:10px;border-top:1px solid #5a4529}
+.dvl{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700}
+.tk{color:#b9a8f0}.dm{color:#ff7a5a}
+.dvb{position:relative;display:grid;grid-template-columns:1fr 1fr}
+.dvb::after{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:2px;margin-left:-1px;background:#cbb994;pointer-events:none}
+.dvb input{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+.dvb .tk{direction:rtl;--to:left}.dvb .dm{--to:right}
+.dvb input::-webkit-slider-runnable-track{height:12px;border-radius:3px;background:linear-gradient(to var(--to),currentColor var(--p),#0c0806 var(--p));box-shadow:inset 0 0 0 1px #5a4529}
+.dvb input::-moz-range-track{height:12px;border-radius:3px;background:linear-gradient(to var(--to),currentColor var(--p),#0c0806 var(--p));box-shadow:inset 0 0 0 1px #5a4529}
+.dvb input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:26px;margin-top:-7px;border:2px solid #0a0705;border-radius:5px;background:currentColor}
+.dvb input::-moz-range-thumb{box-sizing:border-box;width:18px;height:26px;border:2px solid #0a0705;border-radius:5px;background:currentColor}
+.dvi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{flex:none;display:flex;align-items:center;height:44px;background:#0c0806;border:1px solid #5a4529;border-radius:6px;overflow:hidden}
+.st button{flex:none;width:38px;height:100%;padding:0;border:0;background:#33251a;font-size:1.3rem;font-weight:700;line-height:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.st button:active{background:#5a4529}
+.st input{flex:1;width:46px;min-width:0;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:16px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+#sum{margin-bottom:28px;padding:10px 12px;background:#14100c;border:1px solid var(--line);border-radius:8px}
+.sr{display:flex;align-items:center;gap:10px;margin:4px 0}
+.sr span{flex:none;width:58px;padding:1px 0;border:1px solid #5a4529;border-radius:3px;text-align:center;font-size:.8rem;font-weight:800}
+.sr.s1 span{color:var(--hl);border-color:var(--hl)}.sr.s2 span{color:var(--gold);border-color:var(--gold)}
+.sr .trk{flex:1;margin:0;height:8px}
+.sr b{flex:none;width:4.6em;text-align:right;color:var(--pk);font-variant-numeric:tabular-nums}
+details{margin-top:24px;color:var(--mut);font-size:.85rem}
+summary{cursor:pointer}
+footer{margin-top:14px;color:var(--mut);font-size:.8rem}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<header><h1>거울던전 하드 제약 계산기</h1><button id="reset" type="button">초기화</button></header>
+<section id="sum" aria-label="필요 피해량 증가 합산"></section>
+<div class="cards" id="cards"></div>
+<details><summary>계산 방식</summary>
+<p>아군과 적의 기본 레벨은 모두 65로 둡니다. 적 레벨 증가는 적의 공격·방어 레벨을 함께 올립니다.</p>
+<p>필요 피해량 증가 = (1 + 체력 증가) × 기존 레벨 보정 ÷ 새 레벨 보정 ÷ (1 − 받는 피해 감소) − 1<br>
+받는 피해 증가 = 새 레벨 보정 ÷ 기존 레벨 보정 × (1 + 가하는 피해 증가) − 1</p>
+<p>합산은 딜 손실이 가장 작은 두 제약의 수치를 모두 더한 뒤 필요 피해량 증가를 다시 계산한 값입니다.</p>
+<p>레벨 보정 = 1 + 차이 ÷ (|차이| + 25), 분수는 소수 둘째 자리까지 버림. 저항, 치명타, 위력 증가는 반영하지 않습니다.</p>
+</details>
+<footer>원본: <a href="https://github.com/NamelessSlime/Schema_Calculator">NamelessSlime/Schema_Calculator</a></footer>
+</main>
+<script>
+(function(){
+  'use strict';
+  var N=4,BASE=65,MAX=999;
+  // [키, 라벨, 버튼 한 번에 바뀌는 양, 음수 직접 입력 허용]
+  var FIELDS=[
+    ['L','적 레벨 +',1,false],
+    ['Ak','적 공격 레벨 +',1,false],
+    ['Df','적 방어 레벨 +',1,false],
+    ['hp','적 최대 체력 +%',2.5,false],
+    ['tk','적 받는 피해 −%',2.5,true],
+    ['dm','적 가하는 피해 +%',2.5,true]
+  ];
+  var SPEC={},SLIDE=50;   // 슬라이더 끝 값(%). 더 큰 값은 칸에 직접 입력
+  var ICON={
+    Ak:'<path d="M21 3l-6 1-8 9 4 4 9-8zM5.5 13L4 14.5l2 2L3 19.5 4.5 21l3-3 2 2L11 18.5z"/>',
+    Df:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
+    hp:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'
+  };
+  FIELDS.forEach(function(f){SPEC[f[0]]={step:f[2],neg:f[3]};});
+  var box=document.getElementById('cards'),S;
+
+  function mod(d){var r=d/(Math.abs(d)+25);return Math.trunc(r*100+(r>=0?1e-9:-1e-9))/100;}
+  function fl(m){return Math.max(1+m,0.05);}
+  function calc(c){
+    var m0=mod(0),m1=mod(BASE-(BASE+c.L+c.Df)),t1=mod(BASE+c.L+c.Ak-BASE);
+    return {
+      deal:((1+c.hp/100)*fl(m0)/fl(m1)/Math.max(1-c.tk/100,0.05)-1)*100,
+      take:(fl(t1)/fl(m0)*Math.max(1+c.dm/100,0)-1)*100
+    };
+  }
+  function fmt(v){return (v<0?'−':'+')+Math.abs(v).toFixed(1)+'%';}
+  function parse(s,k){
+    var v=parseFloat(String(s).replace(',','.').replace('−','-'))||0;
+    v=Math.round(v*100)/100;
+    return Math.min(MAX,Math.max(SPEC[k].neg?-MAX:0,v));
+  }
+
+  function clear(){
+    S=[];
+    for(var i=0;i<N;i++){var c={};FIELDS.forEach(function(f){c[f[0]]=0;});S.push(c);}
+  }
+  function build(){
+    var name={};FIELDS.forEach(function(f){name[f[0]]=f[1];});
+    box.innerHTML=S.map(function(c,i){
+      function at(k){return ' data-i="'+i+'" data-f="'+k+'"';}
+      function st(k){
+        return '<div class="st"><button type="button"'+at(k)+' data-d="-1" aria-label="'+name[k]+' 줄이기">−</button>'+
+          '<input id="'+k+i+'"'+at(k)+' type="text" inputmode="decimal" autocomplete="off" aria-label="'+name[k]+'" value="'+c[k]+'">'+
+          '<button type="button"'+at(k)+' data-d="1" aria-label="'+name[k]+' 늘리기">+</button></div>';
+      }
+      function chip(k,t){return '<div class="chip '+k+'"><label for="'+k+i+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>'+t+'</label>'+st(k)+'</div>';}
+      function range(k){return '<input class="'+k+'" id="r'+k+i+'"'+at(k)+' type="range" min="0" max="'+SLIDE+'" step="'+SPEC[k].step+'" value="0" aria-label="'+name[k]+' 슬라이더">';}
+      return '<section class="card"><span class="badge"></span>'+
+        '<div class="hd"><h2>제약 '+(i+1)+'</h2><div class="lv"><label for="L'+i+'">Lv +</label>'+st('L')+'</div></div>'+
+        '<div class="res"></div>'+
+        '<div class="chips">'+chip('Ak','공격 +')+chip('Df','방어 +')+chip('hp','체력 +%')+'</div>'+
+        '<div class="dv"><div class="dvl"><label class="tk" for="tk'+i+'">받는 피해 −%</label><label class="dm" for="dm'+i+'">가하는 피해 +%</label></div>'+
+          '<div class="dvb">'+range('tk')+range('dm')+'</div><div class="dvi">'+st('tk')+st('dm')+'</div></div></section>';
+    }).join('');
+    render();
+  }
+  function render(){
+    var rs=S.map(calc),mx=1;
+    // 값이 들어간 카드만 비교한다. 하드는 제약을 2개 고르므로 2위까지 강조한다.
+    var rank=S.map(function(_,i){return i;}).filter(function(i){
+      return FIELDS.some(function(f){return S[i][f[0]]!==0;});
+    }).sort(function(a,b){return rs[a].deal-rs[b].deal||a-b;});
+    rs.forEach(function(r){mx=Math.max(mx,r.deal,r.take);});
+    function meter(cl,label,v){
+      return '<div class="rr '+cl+'"><span>'+label+'</span><b>'+fmt(v)+'</b></div><div class="trk"><i style="width:'+Math.max(0,v)/mx*100+'%"></i></div>';
+    }
+    renderSum(rank,rs);
+    S.forEach(function(c,i){['tk','dm'].forEach(function(k){
+      var el=document.getElementById('r'+k+i),v=Math.min(SLIDE,Math.max(0,c[k]));
+      el.value=v;el.style.setProperty('--p',v/SLIDE*100+'%');
+    });});
+    [].forEach.call(box.children,function(el,i){
+      var r=rank.indexOf(i);
+      el.classList.toggle('best',r===0);el.classList.toggle('best2',r===1);
+      el.querySelector('.badge').textContent=r===0?'딜 손실 최소':r===1?'딜 손실 2위':'';
+      el.querySelector('.res').innerHTML=meter('deal','필요 피해량 증가',rs[i].deal)+meter('take','받는 피해 증가',rs[i].take);
+    });
+  }
+
+  // 딜 손실 최소 + 2위: 결과 %가 아니라 수치를 더해 다시 계산한다. 빈 줄도 자리를 유지해 카드가 밀리지 않게 한다.
+  function renderSum(rank,rs){
+    var top=rank.slice(0,2),m={};
+    FIELDS.forEach(function(f){m[f[0]]=top.reduce(function(a,i){return a+S[i][f[0]];},0);});
+    var total=top.length?calc(m).deal:null,vals=[0,1].map(function(n){return n<top.length?rs[top[n]].deal:null;});
+    var scale=Math.max(50,(total||0)*1.1,vals[0]||0,vals[1]||0);
+    function line(cl,label,v){
+      return '<div class="sr '+cl+'"><span>'+label+'</span><div class="trk"><i style="width:'+Math.max(0,v||0)/scale*100+'%"></i></div><b>'+(v===null?'–':fmt(v))+'</b></div>';
+    }
+    document.getElementById('sum').innerHTML=vals.map(function(v,n){return line('s'+(n+1),v===null?'–':'제약 '+(top[n]+1),v);}).join('')+line('','합산',total);
+  }
+
+  /* 직접 입력: 칸에 들어가면 0은 비우고 다른 값은 전체 선택해서, 기존 숫자 옆에 붙지 않게 한다. */
+  box.addEventListener('focusin',function(e){
+    var t=e.target;if(t.type!=='text')return;
+    if(t.value==='0')t.value='';
+    else setTimeout(function(){if(document.activeElement===t)t.select();},0);
+  });
+  box.addEventListener('input',function(e){
+    var t=e.target;S[t.dataset.i][t.dataset.f]=parse(t.value,t.dataset.f);
+    if(t.type==='range')document.getElementById(t.dataset.f+t.dataset.i).value=S[t.dataset.i][t.dataset.f];
+    render();
+  });
+  box.addEventListener('focusout',function(e){
+    var t=e.target;if(t.type==='text')t.value=S[t.dataset.i][t.dataset.f];
+  });
+
+  /* Stepper: 한 번 누르면 한 단계, 길게 누르면 연속. */
+  function step(i,k,d){
+    var v=S[i][k],n=v+d*SPEC[k].step;
+    if(d<0)n=Math.max(n,Math.min(v,0));
+    S[i][k]=parse(n,k);
+    document.getElementById(k+i).value=S[i][k];
+    render();
+  }
+  var timer=null,held=false;
+  function stop(){clearTimeout(timer);timer=null;}
+  box.addEventListener('pointerdown',function(e){
+    var b=e.target.closest('button');if(!b||e.button!==0)return;
+    var d=b.dataset;held=false;stop();
+    timer=setTimeout(function rep(){held=true;step(+d.i,d.f,+d.d);timer=setTimeout(rep,80);},400);
+  });
+  ['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,stop);});
+  box.addEventListener('pointerout',stop);
+  box.addEventListener('contextmenu',function(e){if(e.target.closest('button'))e.preventDefault();});
+  box.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(held&&e.detail!==0){held=false;return;}   // 길게 누른 뒤의 click은 이미 반영됨
+    held=false;step(+b.dataset.i,b.dataset.f,+b.dataset.d);
+  });
+  document.getElementById('reset').addEventListener('click',function(){clear();build();});
+  clear();build();
+})();
+</script>
+</body>
+</html>
