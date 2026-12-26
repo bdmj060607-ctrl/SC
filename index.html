@@ -38,8 +38,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .chip svg{width:17px;height:17px;fill:currentColor;flex:none}
 .Ak label{color:#ff7a4a}.Df label{color:#6fb4ff}.hp label{color:#3fd36a}
 .chip .st{margin-top:4px}
-.chip.hp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
-.chip.hp .st{margin:0;width:calc(50% - 4px)}
+.chip.hp{grid-column:1/-1}
+.hp .st button{width:19%;font-size:.95rem}
+.hp .st button:first-child,.hp .st button:last-child{background:#24452f}
 .dv{margin-top:12px;padding-top:10px;border-top:1px solid #5a4529}
 .dvl{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700}
 .tk{color:#b9a8f0}.dm{color:#ff7a5a}
@@ -85,23 +86,23 @@ footer a{color:inherit}
 <script>
 (function(){
   'use strict';
-  var N=4,BASE=65,MAX=999;
-  // [키, 라벨, 버튼 한 번에 바뀌는 양, 음수 직접 입력 허용]
+  var N=4,BASE=65,MAX=999,SLIDE=25;   // SLIDE: 받는/가하는 피해의 최댓값(%)
+  // [키, 라벨, 버튼 한 번에 바뀌는 양, 음수 직접 입력 허용, 최댓값, 기본값]
   var FIELDS=[
-    ['L','적 레벨 +',1,false],
-    ['Ak','적 공격 레벨 +',1,false],
-    ['Df','적 방어 레벨 +',1,false],
-    ['hp','적 최대 체력 +%',2.5,false],
-    ['tk','적 받는 피해 −%',2.5,true],
-    ['dm','적 가하는 피해 +%',2.5,true]
+    ['L','적 레벨 +',1,false,2,1],
+    ['Ak','적 공격 레벨 +',1,false,MAX,0],
+    ['Df','적 방어 레벨 +',1,false,MAX,0],
+    ['hp','적 최대 체력 +%',2.5,false,MAX,0],
+    ['tk','적 받는 피해 −%',2.5,true,SLIDE,0],
+    ['dm','적 가하는 피해 +%',2.5,true,SLIDE,0]
   ];
-  var SPEC={},SLIDE=50;   // 슬라이더 끝 값(%). 더 큰 값은 칸에 직접 입력
+  var SPEC={};
   var ICON={
     Ak:'<path d="M21 3l-6 1-8 9 4 4 9-8zM5.5 13L4 14.5l2 2L3 19.5 4.5 21l3-3 2 2L11 18.5z"/>',
     Df:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
     hp:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'
   };
-  FIELDS.forEach(function(f){SPEC[f[0]]={step:f[2],neg:f[3]};});
+  FIELDS.forEach(function(f){SPEC[f[0]]={step:f[2],neg:f[3],max:f[4],def:f[5]};});
   var box=document.getElementById('cards'),S;
 
   function mod(d){var r=d/(Math.abs(d)+25);return Math.trunc(r*100+(r>=0?1e-9:-1e-9))/100;}
@@ -117,21 +118,26 @@ footer a{color:inherit}
   function parse(s,k){
     var v=parseFloat(String(s).replace(',','.').replace('−','-'))||0;
     v=Math.round(v*100)/100;
-    return Math.min(MAX,Math.max(SPEC[k].neg?-MAX:0,v));
+    return Math.min(SPEC[k].max,Math.max(SPEC[k].neg?-SPEC[k].max:0,v));
   }
 
   function clear(){
     S=[];
-    for(var i=0;i<N;i++){var c={};FIELDS.forEach(function(f){c[f[0]]=0;});S.push(c);}
+    for(var i=0;i<N;i++){var c={};FIELDS.forEach(function(f){c[f[0]]=f[5];});S.push(c);}
   }
   function build(){
     var name={};FIELDS.forEach(function(f){name[f[0]]=f[1];});
     box.innerHTML=S.map(function(c,i){
       function at(k){return ' data-i="'+i+'" data-f="'+k+'"';}
+      function btn(k,d){   // d: 기본 단위의 몇 배를 더할지. 체력은 2.5와 5 두 가지라 버튼에 양을 적는다.
+        var n=Math.abs(d)*SPEC[k].step,sg=d<0?'−':'+';
+        return '<button type="button"'+at(k)+' data-d="'+d+'" aria-label="'+name[k]+' '+n+(d<0?' 줄이기':' 늘리기')+'">'+sg+(k==='hp'?n:'')+'</button>';
+      }
       function st(k){
-        return '<div class="st"><button type="button"'+at(k)+' data-d="-1" aria-label="'+name[k]+' 줄이기">−</button>'+
+        var big=k==='hp';
+        return '<div class="st">'+(big?btn(k,-2):'')+btn(k,-1)+
           '<input id="'+k+i+'"'+at(k)+' type="text" inputmode="decimal" autocomplete="off" aria-label="'+name[k]+'" value="'+c[k]+'">'+
-          '<button type="button"'+at(k)+' data-d="1" aria-label="'+name[k]+' 늘리기">+</button></div>';
+          btn(k,1)+(big?btn(k,2):'')+'</div>';
       }
       function chip(k,t){return '<div class="chip '+k+'"><label for="'+k+i+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>'+t+'</label>'+st(k)+'</div>';}
       function range(k){return '<input class="'+k+'" id="r'+k+i+'"'+at(k)+' type="range" min="0" max="'+SLIDE+'" step="'+SPEC[k].step+'" value="0" aria-label="'+name[k]+' 슬라이더">';}
@@ -146,9 +152,9 @@ footer a{color:inherit}
   }
   function render(){
     var rs=S.map(calc),mx=1;
-    // 값이 들어간 카드만 비교한다. 하드는 제약을 2개 고르므로 2위까지 강조한다.
+    // 기본값에서 바뀐 카드만 비교한다. 하드는 제약을 2개 고르므로 2위까지 강조한다.
     var rank=S.map(function(_,i){return i;}).filter(function(i){
-      return FIELDS.some(function(f){return S[i][f[0]]!==0;});
+      return FIELDS.some(function(f){return S[i][f[0]]!==f[5];});
     }).sort(function(a,b){return rs[a].deal-rs[b].deal||a-b;});
     rs.forEach(function(r){mx=Math.max(mx,r.deal,r.take);});
     function meter(cl,label,v){
