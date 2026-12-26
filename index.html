@@ -63,7 +63,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .sr.s1 span{color:var(--hl);border-color:var(--hl)}.sr.s2 span{color:var(--gold);border-color:var(--gold)}
 .sr .trk{flex:1;margin:0;height:8px}
 .sr b{flex:none;width:4.6em;text-align:right;color:var(--pk);font-variant-numeric:tabular-nums}
-details{margin-top:24px;color:var(--mut);font-size:.85rem}
+.pow{margin:24px 0 0;font-size:.95rem}.pow b{color:var(--gold)}
+details{margin-top:10px;color:var(--mut);font-size:.85rem}
 summary{cursor:pointer}
 footer{margin-top:14px;color:var(--mut);font-size:.8rem}
 footer a{color:inherit}
@@ -74,6 +75,7 @@ footer a{color:inherit}
 <header><h1>거울던전 하드 제약 계산기</h1><button id="reset" type="button">초기화</button></header>
 <section id="sum" aria-label="필요 피해량 증가 합산"></section>
 <div class="cards" id="cards"></div>
+<p class="pow">위력 증가: <b>합&lt;기본&lt;=최종</b></p>
 <details><summary>계산 방식</summary>
 <p>아군과 적의 기본 레벨은 모두 65로 둡니다. 적 레벨 증가는 적의 공격·방어 레벨을 함께 올립니다.</p>
 <p>필요 피해량 증가 = (1 + 체력 증가) × 기존 레벨 보정 ÷ 새 레벨 보정 ÷ (1 − 받는 피해 감소) − 1<br>
